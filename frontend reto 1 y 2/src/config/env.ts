@@ -1,6 +1,6 @@
 /**
  * Configuración que Vite inyecta al compilar (variables VITE_*).
- * En la nube las pone cloudbuild.yaml; en local, docker-compose.yml o un .env.
+ * En la nube las pone cloudbuild.yaml.
  */
 export const env = {
   api: {

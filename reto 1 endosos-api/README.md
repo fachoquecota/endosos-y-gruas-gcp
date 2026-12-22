@@ -69,5 +69,3 @@ npm test          # 19 pruebas (Jest)
 npm run test:cov  # con cobertura (100 % de líneas)
 npm run build     # TypeScript → dist/
 ```
-
-En local con todo lo necesario (base incluida): `docker compose up --build` desde la raíz.

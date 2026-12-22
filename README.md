@@ -1,6 +1,6 @@
-# Reto técnico Interseguro · Technical Lead
+# endosos-y-gruas-gcp
 
-Solución de los tres retos de la prueba técnica:
+Reto técnico Interseguro · Technical Lead. Solución de los tres retos de la prueba:
 
 | Reto | Qué es | Tecnología |
 |---|---|---|
@@ -61,22 +61,7 @@ La web tiene una pestaña por reto. Cada pestaña trae ejemplos listos en un sel
 - El mapa por defecto está en `graph.json`, y cada solicitud puede traer su propio grafo.
 - **Resultado:** la salida es idéntica a la del PDF (Miraflores → San Isidro, distancia 7).
 
-**Cómo se grafica en la web:** el componente `GraphView` (`frontend reto 1 y 2/src/features/gruas/components/GraphView.tsx`) dibuja el grafo en SVG, sin librerías externas:
-
-- **Nodos:** cada distrito es un círculo con su nombre debajo.
-  - Los seis distritos del enunciado, y Callao, tienen una posición fija que imita el mapa de Lima (`src/features/gruas/data/lima.ts`).
-  - Cualquier distrito nuevo que llegue en la solicitud se reparte automáticamente en círculo alrededor del centro. Por eso se puede probar con grafos distintos sin tocar el código.
-- **Aristas:** una línea por cada par de distritos conectados, aunque el JSON traiga los dos sentidos, con la distancia escrita en la mitad.
-- **Colores:**
-
-  | Elemento | Color |
-  |---|---|
-  | Lugar del siniestro | 🔴 rojo |
-  | Bases de grúas | 🔵 azul |
-  | Distritos y tramos de la ruta elegida | 🟢 verde (tramos más gruesos) |
-  | Resto | blanco y gris |
-
-- **Cuándo se redibuja:** con cada respuesta del API se dibuja el grafo enviado y se resalta el `path` devuelto. Si la respuesta es un error (por ejemplo, 422), se muestra el grafo sin ruta.
+**Extra (no lo pide el enunciado):** además de mostrar la respuesta JSON, la web dibuja el grafo y resalta en verde la ruta devuelta (`src/features/gruas/components/GraphView.tsx`).
 
 - Arquitectura hexagonal (dominio, caso de uso y adaptadores) y SOLID: [reto 2 rutas-api/README.md](reto%202%20rutas-api/README.md).
 
@@ -120,64 +105,14 @@ El diagrama está en [reto 3 arquitectura/](reto%203%20arquitectura/):
 ├── reto 3 arquitectura/     draw.io AS IS / TO BE + imágenes
 ├── infra/                   Terraform: toda la infraestructura de Google Cloud
 ├── cloudbuild.yaml          Pipeline de CI: pruebas + imágenes Docker
-├── Makefile                 Despliegue en un comando
-└── docker-compose.yml       Todo en local
+└── Makefile                 Despliegue en un comando
 ```
 
 Los nombres de las carpetas tienen espacios: en la terminal van entre comillas, por ejemplo `cd "reto 1 endosos-api"`.
 
 ---
 
-## Instalación y ejecución local
-
-### Opción A · Docker (recomendada)
-
-**Requisito:** Docker Desktop (o Docker Engine con Compose).
-
-```bash
-docker compose up --build
-```
-
-| Servicio | Dirección |
-|---|---|
-| Web | http://localhost:5180 |
-| endosos-api | http://localhost:3000 |
-| rutas-api | http://localhost:8080 |
-| PostgreSQL | `localhost:5433`, usuario, clave y base `endosos` (se crea con los scripts de `db/`) |
-
-Las claves de `docker-compose.yml` son solo para desarrollo local.
-
-### Opción B · Sin Docker
-
-**Requisitos:** Node 20, Go 1.24 y PostgreSQL 16.
-
-```bash
-# 1. Base de datos: crear la base y cargar el esquema y las plantillas
-createdb endosos
-psql -d endosos -f "reto 1 endosos-api/db/01_schema.sql" -f "reto 1 endosos-api/db/02_seed.sql" -f "reto 1 endosos-api/db/03_nuevo_producto.sql"
-
-# 2. Reto 1 (copiar .env.example a .env y ajustar DATABASE_URL)
-cd "reto 1 endosos-api" && npm ci && npm run dev
-
-# 3. Reto 2
-cd "reto 2 rutas-api"
-JWT_SECRET=una-clave-larga-de-al-menos-32-caracteres CLIENT_ID=reto-frontend CLIENT_SECRET=reto-frontend-secreto go run ./cmd/server
-
-# 4. Frontend (copiar .env.example a .env con las URLs y la clave de arriba)
-cd "frontend reto 1 y 2" && npm ci && npm run dev
-```
-
-### Pruebas
-
-```bash
-cd "reto 1 endosos-api" && npm ci && npm test      # 19 pruebas · 100 % de líneas
-cd "reto 2 rutas-api" && go test ./... -cover      # 36 casos · dominio 98,3 %, caso de uso 100 %, HTTP 91,2 %
-cd "frontend reto 1 y 2" && npm ci && npm run build && npm run lint
-```
-
----
-
-## Despliegue en Google Cloud
+## Instalación y despliegue en Google Cloud
 
 ### Servicios usados
 
@@ -219,25 +154,41 @@ Decisiones:
 - **Sin dependencias circulares:** el frontend se compila con las direcciones fijas de Cloud Run (`https://<servicio>-<número-de-proyecto>.<región>.run.app`), que se conocen antes de desplegar.
 - **CORS:** las APIs aceptan llamadas solo desde el frontend.
 
-### Pasos
+### Pasos para publicarlo
 
-**Requisitos:** un proyecto de GCP con facturación vinculada (sirve el crédito gratuito) y **Cloud Shell**, que ya trae `gcloud`, `make` y `curl`. Terraform se instala solo si falta.
+**Requisitos:**
 
-1. Subir esta carpeta a Cloud Shell (o clonar el repositorio) y entrar en ella.
-2. Ejecutar:
+- Un proyecto de GCP con facturación vinculada (sirve el crédito gratuito de prueba).
+- Ser **Owner** del proyecto (Terraform crea cuentas de servicio y permisos).
+- **Cloud Shell**: ya trae `gcloud`, `git`, `make` y `curl`. Terraform lo instala el Makefile si falta.
 
-   ```bash
-   make all PROJECT=<id-del-proyecto> TAG=1.0.0
-   ```
+**1. Abrir Cloud Shell** en https://console.cloud.google.com (botón `>_`) y clonar el repositorio:
+
+```bash
+git clone https://github.com/fachoquecota/endosos-y-gruas-gcp.git
+cd endosos-y-gruas-gcp
+```
+
+**2. Desplegar todo con un comando** (reemplazar `<id-del-proyecto>`):
+
+```bash
+make all PROJECT=<id-del-proyecto> TAG=1.0.0
+```
+
+Tarda unos 20 minutos la primera vez (Cloud SQL tarda unos 10). Hacia el final, `terraform apply` muestra el plan y pide escribir **`yes`**.
+
+**3. Abrir la web:** al terminar, `make urls` muestra las direcciones. Se abre la de `frontend_url` y se prueban los ejemplos de cada pestaña.
+
+Qué hace `make all`, paso a paso (también se pueden correr sueltos):
 
 | Paso | Qué hace |
 |---|---|
 | `make bootstrap` | Instala Terraform si falta (binario oficial, con checksum), activa las APIs mínimas y crea el bucket del estado |
 | `make init` | `terraform init` con ese bucket |
-| `make base` | Crea el registro, Cloud SQL, los secretos y los permisos (la primera vez, unos 10 minutos) |
-| `make build` | **CI:** pruebas y 4 imágenes con la versión `TAG` |
-| `make deploy` | **CD:** `terraform apply` con esa versión. Muestra el plan y pide `yes` |
-| `make db` | Carga el esquema y las plantillas. No hace nada si ya están |
+| `make base` | Crea el registro de imágenes, Cloud SQL, los secretos y los permisos |
+| `make build` | **CI** (Cloud Build): corre las pruebas (Jest y Go) y construye las 4 imágenes con la versión `TAG` |
+| `make deploy` | **CD**: `terraform apply` con esa versión. Muestra el plan y pide `yes` |
+| `make db` | Ejecuta el job `db-init`: carga el esquema y las plantillas. No hace nada si ya están |
 | `make urls` | Muestra las URLs |
 
 Otros comandos:
@@ -247,6 +198,8 @@ make build deploy PROJECT=<id> TAG=1.4.0   # publicar una versión nueva
 make plan    PROJECT=<id> TAG=<versión>    # ver qué cambiaría, sin tocar nada
 make destroy PROJECT=<id> TAG=<versión>    # borrar todo
 ```
+
+**Pruebas:** corren en Cloud Build en cada `make build` (19 de Jest y 36 casos de Go). Si alguna falla, no se publica nada.
 
 **Costo:** lo único que cobra mientras existe es Cloud SQL, unos S/ 1,50 al día. Lo demás entra en la capa gratuita.
 

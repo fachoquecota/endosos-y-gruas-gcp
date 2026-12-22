@@ -44,12 +44,12 @@ Reglas:
 
 ## Variables (se fijan al compilar)
 
-| Variable | Para qué | Valor local por defecto |
-|---|---|---|
-| `VITE_ENDOSOS_URL` | URL de endosos-api | `http://localhost:3000` |
-| `VITE_RUTAS_URL` | URL de rutas-api | `http://localhost:8080` |
-| `VITE_CLIENT_ID` | Cliente que pide el token | `reto-frontend` |
-| `VITE_CLIENT_SECRET` | Clave de ese cliente | la de `docker-compose.yml` |
+| Variable | Para qué |
+|---|---|
+| `VITE_ENDOSOS_URL` | URL de endosos-api |
+| `VITE_RUTAS_URL` | URL de rutas-api |
+| `VITE_CLIENT_ID` | Cliente que pide el token |
+| `VITE_CLIENT_SECRET` | Clave de ese cliente |
 
 En la nube las pone `cloudbuild.yaml`. La clave sale de Secret Manager.
 
@@ -57,7 +57,6 @@ En la nube las pone `cloudbuild.yaml`. La clave sale de Secret Manager.
 
 ```bash
 npm ci
-npm run dev      # desarrollo en http://localhost:5173
 npm run build    # comprobación de tipos + compilación en dist/
 npm run lint     # oxlint
 ```
