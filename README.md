@@ -15,7 +15,7 @@ Todo se despliega en **Google Cloud** con **Terraform** y un pipeline de **Cloud
 
 ## Demo en línea
 
-Ya hay una versión desplegada en Google Cloud (**versión 1.3.0**, proyecto `reto-interseguro-518423`, región us-central1), creada con el Terraform y el pipeline de este repositorio. Se puede probar sin instalar nada:
+Ya hay una versión desplegada en Google Cloud (**versión 1.4.0**, proyecto `reto-interseguro-518423`, región us-central1), creada con el Terraform y el pipeline de este repositorio. Se puede probar sin instalar nada:
 
 ### 👉 https://frontend-ahpqijwk2a-uc.a.run.app
 
