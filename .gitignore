@@ -1,0 +1,23 @@
+# Dependencias y compilados
+node_modules/
+dist/
+coverage/
+bin/
+
+# Variables locales (usar los .env.example)
+.env
+*.local
+
+# Terraform: estado y caché (el estado vive en el bucket remoto)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+tfplan*
+
+# Varios
+*.log
+*.zip
+.DS_Store
+Thumbs.db

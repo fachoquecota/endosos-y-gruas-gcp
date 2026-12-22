@@ -1,0 +1,1 @@
+export { GruasPage } from './GruasPage';

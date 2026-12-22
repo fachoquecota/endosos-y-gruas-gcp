@@ -1,0 +1,1 @@
+export { EndososPage } from './EndososPage';

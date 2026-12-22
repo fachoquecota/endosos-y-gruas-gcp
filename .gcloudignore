@@ -1,0 +1,11 @@
+# Lo que no se sube a Cloud Build
+.git/
+.gitignore
+**/node_modules/
+**/dist/
+**/coverage/
+**/.env
+infra/.terraform/
+reto 3 arquitectura/
+README.md
+*.zip
