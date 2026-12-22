@@ -211,27 +211,4 @@ make destroy PROJECT=<id> TAG=<versión>    # borrar todo
 - **CORS:** limitado a las direcciones del frontend.
 - **Imagen de Go:** `distroless`, sin shell y con usuario no root.
 
----
-
-## Guía de cambios: dónde tocar qué
-
-| Quiero… | Archivo |
-|---|---|
-| **Agregar un producto o tipo de endoso** | Solo SQL, siguiendo el modelo de `reto 1 endosos-api/db/03_nuevo_producto.sql` |
-| Cambiar los valores por defecto o el orden de los campos de una plantilla | Tabla `template_field` (columnas `default_value` y `sort_order`) |
-| Cambiar cómo se arma el JSON del core | `reto 1 endosos-api/src/mappers/core.mapper.ts` |
-| Agregar un tipo de sección nuevo en las plantillas | Una estrategia nueva en `src/mappers/strategies/`, registrada en `core.mapper.ts` |
-| Cambiar qué campos son obligatorios en la entrada HTTP | `reto 1 endosos-api/src/routes/validation.ts` |
-| Cambiar el mensaje o el código de un error del reto 1 | `src/entities/errors.ts` y `src/plugins/errors.plugin.ts` |
-| Cambiar el mapa de distritos por defecto | `reto 2 rutas-api/graph.json` |
-| Cambiar el algoritmo de rutas (desempate, etc.) | `reto 2 rutas-api/internal/graph/graph.go` |
-| Cambiar las reglas de la solicitud de rutas | `reto 2 rutas-api/internal/route/service.go` |
-| Cambiar el formato JSON o los códigos HTTP del reto 2 | `internal/httpapi/dto.go` y `internal/httpapi/errors.go` |
-| Agregar un ejemplo en el selector de la web | `frontend reto 1 y 2/src/features/<reto>/<reto>.examples.ts` |
-| Cambiar la URL de una API en la web | Variables `VITE_*` (`src/config/env.ts`) |
-| Cambiar la posición de un distrito en el dibujo | `frontend reto 1 y 2/src/features/gruas/data/lima.ts` |
-| Cambiar la memoria o el número de instancias en la nube | `infra/run.tf` |
-| Cambiar el tamaño de la base en la nube | `infra/sql.tf` (o `-var sql_tier=…`) |
-| Agregar un paso al pipeline (por ejemplo, un linter) | `cloudbuild.yaml` |
-
 Cada carpeta tiene su propio `README.md` con el detalle de su arquitectura.
